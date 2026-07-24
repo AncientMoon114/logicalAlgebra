@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>逻辑代数化简器</title>
+<title>逻辑代数运算器</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
                  "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
@@ -15,43 +14,70 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 48px 20px;
+    padding: 24px 20px;
   }
+  .container { width: 100%; max-width: 960px; }
 
-  .container {
-    width: 100%;
-    max-width: 780px;
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+    padding: 8px 8px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
   }
+  .tab-btn {
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: #6366f1; background: #f0f0ff; }
+  .tab-btn.active {
+    color: #6366f1;
+    background: #f4f5f7;
+    box-shadow: 0 -2px 0 #6366f1;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
 
+  /* ===== Tab 1: Simplifier (existing) ===== */
+  .simplifier-card {
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
   h1 {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 600;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: #1a1a2e;
   }
-
   .subtitle {
     text-align: center;
     color: #6b7280;
     font-size: 14px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
-
-  /* ---- 输入区 ---- */
   .input-area {
-    background: #fff;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
-    margin-bottom: 16px;
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #eef0f4;
   }
-
   .input-row {
     display: flex;
     gap: 10px;
   }
-
   .input-row input {
     flex: 1;
     padding: 12px 16px;
@@ -62,11 +88,7 @@
     outline: none;
     transition: border-color .2s;
   }
-
-  .input-row input:focus {
-    border-color: #6366f1;
-  }
-
+  .input-row input:focus { border-color: #6366f1; }
   .input-row button {
     padding: 12px 28px;
     font-size: 16px;
@@ -79,17 +101,8 @@
     transition: background .15s;
     white-space: nowrap;
   }
-
-  .input-row button:hover {
-    background: #4f46e5;
-  }
-
-  .input-row button:disabled {
-    background: #a5b4fc;
-    cursor: not-allowed;
-  }
-
-  /* ---- 错误提示 ---- */
+  .input-row button:hover { background: #4f46e5; }
+  .input-row button:disabled { background: #a5b4fc; cursor: not-allowed; }
   .error-box {
     background: #fef2f2;
     color: #b91c1c;
@@ -97,30 +110,23 @@
     border-radius: 8px;
     padding: 12px 16px;
     font-size: 14px;
-    margin-bottom: 16px;
+    margin-top: 12px;
     display: none;
     align-items: center;
     gap: 8px;
   }
   .error-box.show { display: flex; }
-  .error-box .icon { font-size: 18px; }
-
-  /* ---- 结果区 ---- */
   .results {
-    background: #fff;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
-    margin-bottom: 24px;
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #eef0f4;
+    margin-top: 16px;
     display: none;
   }
   .results.show { display: block; }
-
-  .result-item {
-    margin-bottom: 16px;
-  }
+  .result-item { margin-bottom: 14px; }
   .result-item:last-child { margin-bottom: 0; }
-
   .result-item label {
     display: block;
     font-size: 13px;
@@ -130,9 +136,8 @@
     letter-spacing: .04em;
     margin-bottom: 6px;
   }
-
   .result-value {
-    background: #f8f9fb;
+    background: #fff;
     border: 1px solid #eef0f4;
     border-radius: 8px;
     padding: 12px 16px;
@@ -142,46 +147,23 @@
     line-height: 1.5;
     color: #1a1a2e;
   }
-
-  /* ---- 格式说明 ---- */
   .format-info {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #eef0f4;
+    margin-top: 16px;
   }
-
-  .format-info h2 {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 12px;
-    color: #1a1a2e;
-  }
-
-  .format-info table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-
-  .format-info td {
-    padding: 6px 12px;
-    vertical-align: top;
-  }
-
+  .format-info h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .format-info table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .format-info td { padding: 4px 8px; vertical-align: top; }
   .format-info td:first-child {
     font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
     color: #6366f1;
     white-space: nowrap;
     width: 1%;
   }
-
-  .format-info .note {
-    margin-top: 10px;
-    font-size: 13px;
-    color: #6b7280;
-  }
-
+  .format-info .note { margin-top: 10px; font-size: 13px; color: #6b7280; }
   .format-info .example {
     margin-top: 10px;
     background: #f0fdf4;
@@ -192,92 +174,430 @@
     font-size: 14px;
     color: #166534;
   }
+  .format-section-title {
+    font-size: 14px; font-weight: 600; margin: 12px 0 6px; color: #6366f1;
+  }
+
+  /* ===== Tab 2: Editor ===== */
+  .editor-container {
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f8f9fb;
+    border-bottom: 1px solid #eef0f4;
+  }
+  .editor-toolbar .title {
+    font-weight: 600;
+    font-size: 15px;
+    color: #1a1a2e;
+  }
+  .editor-toolbar .hint {
+    font-size: 13px;
+    color: #6b7280;
+  }
+  .editor-toolbar .hint kbd {
+    background: #eef0f4;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    border: 1px solid #d0d4dd;
+  }
+  #stateCanvas {
+    display: block;
+    width: 100%;
+    height: 600px;
+    cursor: default;
+    background: #fafbfc;
+  }
+  .analyze-btn-container {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+  }
+  #analyzeBtn {
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    background: #10b981;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(16,185,129,.35);
+    transition: all .15s;
+  }
+  #analyzeBtn:hover { background: #059669; transform: translateY(-1px); }
+  #analyzeBtn:disabled { background: #94d3b8; cursor: not-allowed; transform: none; }
+
+  #clearBtn {
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #6b7280;
+    background: #fff;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .15s;
+    margin-right: 10px;
+  }
+  #clearBtn:hover { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+
+  /* ===== Context Menu ===== */
+  .context-menu {
+    position: fixed;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15);
+    border: 1px solid #eef0f4;
+    padding: 6px;
+    min-width: 160px;
+    z-index: 1000;
+    display: none;
+  }
+  .context-menu .menu-item {
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background .1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .context-menu .menu-item:hover { background: #f0f0ff; color: #6366f1; }
+  .context-menu .menu-item.danger:hover { background: #fef2f2; color: #dc2626; }
+  .context-menu .menu-separator {
+    height: 1px;
+    background: #eef0f4;
+    margin: 4px 8px;
+  }
+
+  /* ===== Dialogs ===== */
+  .dialog-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.4);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+  .dialog-overlay.show { display: flex; }
+  .dialog {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  }
+  .dialog h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #1a1a2e;
+  }
+  .dialog .field {
+    margin-bottom: 16px;
+  }
+  .dialog .field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .dialog .field select,
+  .dialog .field input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .dialog .field select:focus,
+  .dialog .field input:focus { border-color: #6366f1; }
+  .dialog .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+  .dialog .btn-row button {
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .dialog .btn-row .btn-primary {
+    background: #6366f1;
+    color: #fff;
+  }
+  .dialog .btn-row .btn-primary:hover { background: #4f46e5; }
+  .dialog .btn-row .btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  .dialog .btn-row .btn-secondary:hover { background: #e5e7eb; }
+
+  /* ===== Results Panel (in-editor) ===== */
+  .results-panel {
+    position: absolute;
+    top: 0; right: 0;
+    width: 360px;
+    height: 100%;
+    background: #fff;
+    box-shadow: -4px 0 20px rgba(0,0,0,.1);
+    z-index: 500;
+    overflow-y: auto;
+    padding: 20px;
+    display: none;
+  }
+  .results-panel.show { display: block; }
+  .results-panel .close-btn {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: 4px;
+    line-height: 1;
+  }
+  .results-panel .close-btn:hover { color: #1a1a2e; }
+  .results-panel h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-right: 30px;
+  }
+  .results-panel .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+  }
+  .results-panel .info-row .label { color: #6b7280; }
+  .results-panel .info-row .value { font-weight: 500; font-family: monospace; }
+  .results-panel .eq-section { margin-top: 16px; }
+  .results-panel .eq-section h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 10px;
+  }
+  .results-panel .eq-item {
+    background: #f8f9fb;
+    border: 1px solid #eef0f4;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font-family: monospace;
+    font-size: 15px;
+  }
+  .results-panel .eq-item .var-name {
+    color: #6366f1;
+    font-weight: 700;
+  }
+  .results-panel .error-list {
+    margin-top: 12px;
+  }
+  .results-panel .error-item {
+    padding: 10px 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #b91c1c;
+  }
+  .results-panel .warn-item {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #92400e;
+  }
+  .results-panel .success-badge {
+    display: inline-block;
+    background: #d1fae5;
+    color: #065f46;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .results-panel .fail-badge {
+    display: inline-block;
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="simplifier">逻辑函数化简</button>
+    <button class="tab-btn" data-tab="editor">状态转换图分析</button>
+  </div>
 
-  <h1>🧠 逻辑代数化简器</h1>
-  <p class="subtitle">输入逻辑表达式，自动化简为最简式、与非式、或非式</p>
+  <!-- ======================== Tab 1: Simplifier ======================== -->
+  <div class="tab-content active simplifier-card" id="tab-simplifier">
+    <h1>逻辑代数化简器</h1>
+    <p class="subtitle">输入逻辑表达式，自动化简为最简式、与非式、或非式</p>
 
-  <!-- 输入 -->
-  <div class="input-area">
-    <div class="input-row">
-      <input type="text" id="exprInput"
-             placeholder="请输入表达式，如 (a+b)'c 或 (a[or]b)[and]([not]c)"
-             autocomplete="off"
-             @keydown.enter="simplify()">
-      <button id="simplifyBtn" onclick="simplify()">化简</button>
+    <div class="input-area">
+      <div class="input-row">
+        <input type="text" id="exprInput"
+               placeholder="请输入表达式，如 (a+b)'c 或 (a[or]b)[and]([not]c)"
+               autocomplete="off">
+        <button id="simplifyBtn" onclick="simplify()">化简</button>
+      </div>
+      <div class="error-box" id="errorBox">
+        <span id="errorText"></span>
+      </div>
+    </div>
+
+    <div class="results" id="results">
+      <div class="result-item">
+        <label>最简表达式</label>
+        <div class="result-value" id="outSimplified">—</div>
+      </div>
+      <div class="result-item">
+        <label>最简与非表达式 (仅 NAND)</label>
+        <div class="result-value" id="outNand">—</div>
+      </div>
+      <div class="result-item">
+        <label>最简或非表达式 (仅 NOR)</label>
+        <div class="result-value" id="outNor">—</div>
+      </div>
+    </div>
+
+    <div class="format-info">
+      <h2>输入格式说明</h2>
+      <p style="font-size:14px;margin-bottom:10px;color:#374151;">支持两种格式，自动识别：</p>
+      <div class="format-section-title">简写格式（推荐）</div>
+      <table>
+        <tr><td><code>ab</code></td><td>变量并列 = 逻辑与（AND）</td></tr>
+        <tr><td><code>a+b</code></td><td><code>+</code> = 逻辑或（OR）</td></tr>
+        <tr><td><code>a'</code></td><td>后缀 <code>'</code> = 逻辑非（NOT）</td></tr>
+        <tr><td><code>(x)'</code></td><td>括号 + 后缀 <code>'</code></td></tr>
+        <tr><td><code>( )</code></td><td>括号决定优先级</td></tr>
+      </table>
+      <div class="format-section-title">方括号格式（兼容旧版）</div>
+      <table>
+        <tr><td><code>[and]</code></td><td>逻辑与（AND）</td></tr>
+        <tr><td><code>[or]</code></td><td>逻辑或（OR）</td></tr>
+        <tr><td><code>[not]</code></td><td>逻辑非（NOT）</td></tr>
+        <tr><td><code>[xor]</code></td><td>异或（XOR）</td></tr>
+        <tr><td><code>[xnor]</code></td><td>同或（XNOR）</td></tr>
+        <tr><td><code>( )</code></td><td>括号决定运算优先级</td></tr>
+        <tr><td><code>a, b, c …</code></td><td>单个字母表示变量（最多 5 个）</td></tr>
+      </table>
+      <p class="note">简写优先级：<code>'</code>（最高）&gt; 并列(AND) &gt; <code>+</code>（最低）。多层嵌套请用括号明确。</p>
+      <div class="example">简写示例：<code>(a+b)'c</code> → ¬(a ∨ b) ∧ c<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>ab'+c</code> → (a ∧ ¬b) ∨ c</div>
+      <div class="example" style="margin-top:6px;">方括号示例：<code>(a[or]b)[and]([not]c)</code> → (a ∨ b) ∧ ¬c</div>
     </div>
   </div>
 
-  <!-- 错误 -->
-  <div class="error-box" id="errorBox">
-    <span class="icon">⚠️</span>
-    <span id="errorText"></span>
-  </div>
-
-  <!-- 结果 -->
-  <div class="results" id="results">
-    <div class="result-item">
-      <label>最简表达式</label>
-      <div class="result-value" id="outSimplified">—</div>
-    </div>
-    <div class="result-item">
-      <label>最简与非表达式 (仅 NAND)</label>
-      <div class="result-value" id="outNand">—</div>
-    </div>
-    <div class="result-item">
-      <label>最简或非表达式 (仅 NOR)</label>
-      <div class="result-value" id="outNor">—</div>
-    </div>
-  </div>
-
-  <!-- 格式说明 -->
-  <div class="format-info">
-    <h2>输入格式说明</h2>
-    <p style="font-size:14px;margin-bottom:10px;color:#374151;">
-      支持两种格式，自动识别：
-    </p>
-
-    <h3 style="font-size:14px;font-weight:600;margin-bottom:6px;color:#6366f1;">📝 简写格式（推荐）</h3>
-    <table>
-      <tr><td><code>ab</code></td><td>变量并列 = 逻辑与（AND），如 <code>ab</code> = a ∧ b</td></tr>
-      <tr><td><code>a+b</code></td><td><code>+</code> = 逻辑或（OR），如 <code>a+b</code> = a ∨ b</td></tr>
-      <tr><td><code>a'</code></td><td>后缀 <code>'</code> = 逻辑非（NOT），如 <code>a'</code> = ¬a</td></tr>
-      <tr><td><code>(x)'</code></td><td>括号 + 后缀 <code>'</code>，如 <code>(ab)'</code> = ¬(a ∧ b)</td></tr>
-      <tr><td><code>( )</code></td><td>括号决定优先级</td></tr>
-    </table>
-
-    <h3 style="font-size:14px;font-weight:600;margin:12px 0 6px;color:#6366f1;">🔧 方括号格式（兼容旧版）</h3>
-    <table>
-      <tr><td><code>[and]</code></td><td>逻辑与（AND）</td></tr>
-      <tr><td><code>[or]</code></td><td>逻辑或（OR）</td></tr>
-      <tr><td><code>[not]</code></td><td>逻辑非（NOT）</td></tr>
-      <tr><td><code>[xor]</code></td><td>异或（XOR）</td></tr>
-      <tr><td><code>[xnor]</code></td><td>同或（XNOR）</td></tr>
-      <tr><td><code>( )</code></td><td>括号决定运算优先级</td></tr>
-      <tr><td><code>a, b, c …</code></td><td>单个字母表示变量（最多 5 个）</td></tr>
-    </table>
-
-    <p class="note">⚠ 简写优先级：<code>'</code>（最高）&gt; 并列(AND) &gt; <code>+</code>（最低）。多层嵌套请用括号明确。</p>
-
-    <div class="example">
-      📝 简写示例：<code>(a+b)'c</code> &nbsp;→&nbsp; ¬(a ∨ b) ∧ c<br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      <code>ab'+c</code> &nbsp;→&nbsp; (a ∧ ¬b) ∨ c<br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      <code>ab+cd</code> &nbsp;→&nbsp; (a ∧ b) ∨ (c ∧ d)
-    </div>
-    <div class="example" style="margin-top:6px;">
-      📝 方括号示例：<code>(a[or]b)[and]([not]c)</code> &nbsp;→&nbsp; (a ∨ b) ∧ ¬c
+  <!-- ======================== Tab 2: Editor ======================== -->
+  <div class="tab-content" id="tab-editor">
+    <div class="editor-container">
+      <div class="editor-toolbar">
+        <span class="title">状态转换图编辑器</span>
+        <span class="hint">
+          右键画布创建状态 · 右键状态创建箭头 · <kbd>Esc</kbd> 取消
+        </span>
+      </div>
+      <canvas id="stateCanvas"></canvas>
+      <div class="analyze-btn-container">
+        <button id="clearBtn" onclick="editor.clearAll()">一键清除</button>
+        <button id="analyzeBtn" onclick="editor.analyze()">开始分析</button>
+      </div>
+      <!-- Results panel -->
+      <div class="results-panel" id="resultsPanel">
+        <button class="close-btn" onclick="editor.hideResults()">&times;</button>
+        <div id="resultsContent"></div>
+      </div>
     </div>
   </div>
+</div>
 
+<!-- ===== Context Menu ===== -->
+<div class="context-menu" id="contextMenu"></div>
+
+<!-- ===== Setup Dialog ===== -->
+<div class="dialog-overlay" id="setupDialog">
+  <div class="dialog">
+    <h2>新建状态转换图</h2>
+    <div class="field">
+      <label>变量个数</label>
+      <select id="varCount" onchange="editor.onVarCountChange()">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>变量名称（逗号分隔，MSB → LSB）</label>
+      <input type="text" id="varNames" value="Q3,Q2,Q1,Q0">
+    </div>
+    <div class="field">
+      <label>排列方式</label>
+      <select id="arrangement">
+        <option value="binary">二进制递增 (0000, 0001, 0010, …)</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="editor.closeSetupDialog()">取消</button>
+      <button class="btn-primary" onclick="editor.confirmSetup()">确定</button>
+    </div>
+  </div>
 </div>
 
 <script>
+// ============================================================
+//  Tab switching
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'editor') {
+      setTimeout(() => editor.resize(), 50);
+    }
+  });
+});
+
+// ============================================================
+//  Tab 1: Simplifier (unchanged from original)
+// ============================================================
 async function simplify() {
   const input = document.getElementById('exprInput');
   const btn   = document.getElementById('simplifyBtn');
@@ -286,12 +606,8 @@ async function simplify() {
   const results   = document.getElementById('results');
 
   const expr = input.value.trim();
-  if (!expr) {
-    showError('请输入表达式');
-    return;
-  }
+  if (!expr) { showError('请输入表达式'); return; }
 
-  // 清旧状态
   errorBox.classList.remove('show');
   results.classList.remove('show');
   btn.disabled = true;
@@ -303,19 +619,12 @@ async function simplify() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ expression: expr }),
     });
-
     const data = await resp.json();
-
-    if (!data.success) {
-      showError(data.error || '化简失败');
-      return;
-    }
-
+    if (!data.success) { showError(data.error || '化简失败'); return; }
     document.getElementById('outSimplified').textContent = data.simplified;
     document.getElementById('outNand').textContent       = data.nand;
     document.getElementById('outNor').textContent        = data.nor;
     results.classList.add('show');
-
   } catch (err) {
     showError('网络请求失败: ' + err.message);
   } finally {
@@ -323,18 +632,588 @@ async function simplify() {
     btn.textContent = '化简';
   }
 }
-
 function showError(msg) {
   document.getElementById('errorText').textContent = msg;
   document.getElementById('errorBox').classList.add('show');
   document.getElementById('results').classList.remove('show');
 }
-
-// 回车触发
 document.getElementById('exprInput').addEventListener('keydown', function(e) {
   if (e.key === 'Enter') simplify();
 });
-</script>
 
+// ============================================================
+//  Tab 2: State Diagram Editor
+// ============================================================
+const editor = {
+  canvas: null,
+  ctx: null,
+  container: null,
+
+  variables: [],
+  states: {},       // { id: { x, y, value } }
+  transitions: {},  // { fromId: toId }
+  nextId: 0,
+
+  mode: 'idle',     // 'idle' | 'creating_arrow' | 'dragging'
+  arrowSourceId: null,
+  dragStateId: null,
+  dragOffsetX: 0,
+  dragOffsetY: 0,
+
+  STATE_R: 36,
+  FONT_SIZE: 14,
+
+  init() {
+    this.canvas = document.getElementById('stateCanvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.container = this.canvas.parentElement;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+
+    this.canvas.addEventListener('contextmenu', e => this.onContextMenu(e));
+    this.canvas.addEventListener('click', e => this.onClick(e));
+    this.canvas.addEventListener('mousedown', e => this.onMouseDown(e));
+    this.canvas.addEventListener('mousemove', e => this.onMouseMove(e));
+    this.canvas.addEventListener('mouseup', e => this.onMouseUp(e));
+    this.canvas.addEventListener('mouseleave', e => this.onMouseUp(e));
+    document.addEventListener('keydown', e => this.onKeyDown(e));
+    document.addEventListener('click', e => this.onDocClick(e));
+    this.draw();
+  },
+
+  resize() {
+    const rect = this.container.getBoundingClientRect();
+    const toolbarH = this.container.querySelector('.editor-toolbar')?.offsetHeight || 48;
+    const h = Math.max(400, window.innerHeight - rect.top - toolbarH - 80);
+    this.canvas.width = this.canvas.clientWidth;
+    this.canvas.height = h;
+    this.canvas.style.height = h + 'px';
+    this.draw();
+  },
+
+  // ---- State value helpers ----
+  getVarCount() { return this.variables.length; },
+
+  getNextStateValue() {
+    const n = this.getVarCount();
+    if (n === 0) return null;
+    const used = new Set();
+    for (const s of Object.values(this.states)) used.add(s.value);
+    for (let i = 0; i < (1 << n); i++) {
+      const v = i.toString(2).padStart(n, '0');
+      if (!used.has(v)) return v;
+    }
+    return null;
+  },
+
+  // ---- Coordinate helpers ----
+  getCanvasPos(e) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  },
+
+  getStateAt(x, y) {
+    for (const [id, s] of Object.entries(this.states)) {
+      const dx = x - s.x, dy = y - s.y;
+      if (dx * dx + dy * dy <= this.STATE_R * this.STATE_R) return id;
+    }
+    return null;
+  },
+
+  // ---- Drawing ----
+  draw() {
+    const ctx = this.ctx;
+    const W = this.canvas.width, H = this.canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw grid dots
+    ctx.fillStyle = '#e5e7eb';
+    for (let x = 30; x < W; x += 40) {
+      for (let y = 30; y < H; y += 40) {
+        ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Draw transitions
+    for (const [fromId, toId] of Object.entries(this.transitions)) {
+      this.drawArrow(fromId, toId);
+    }
+
+    // Draw temporary arrow during creation
+    if (this.mode === 'creating_arrow' && this.arrowSourceId && this._tempArrowEnd) {
+      this.drawTempArrow(this.arrowSourceId, this._tempArrowEnd);
+    }
+
+    // Draw states
+    for (const id of Object.keys(this.states)) {
+      this.drawState(id);
+    }
+
+    // Highlight source during arrow creation
+    if (this.mode === 'creating_arrow' && this.arrowSourceId && this.states[this.arrowSourceId]) {
+      const s = this.states[this.arrowSourceId];
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, this.STATE_R + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  },
+
+  drawState(id) {
+    const ctx = this.ctx;
+    const s = this.states[id];
+    if (!s) return;
+
+    const r = this.STATE_R;
+    const idx = Object.keys(this.states).indexOf(id);
+    const hue = (idx * 37) % 360;
+
+    // Shadow
+    ctx.shadowColor = 'rgba(0,0,0,.08)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+
+    // Circle fill
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsl(${hue}, 70%, 94%)`;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Border
+    ctx.strokeStyle = `hsl(${hue}, 60%, 70%)`;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Value text
+    ctx.fillStyle = '#1a1a2e';
+    ctx.font = `bold ${this.FONT_SIZE}px "SF Mono", "Fira Code", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.value, s.x, s.y - 2);
+
+    // ID label below
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(id, s.x, s.y + r + 16);
+  },
+
+  drawArrow(fromId, toId) {
+    const ctx = this.ctx;
+    const from = this.states[fromId], to = this.states[toId];
+    if (!from || !to) return;
+
+    const r = this.STATE_R;
+    let dx = to.x - from.x, dy = to.y - from.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 1) return;
+
+    const ux = dx / dist, uy = dy / dist;
+
+    // Self-loop
+    if (fromId === toId) {
+      const loopR = r + 20;
+      ctx.beginPath();
+      ctx.arc(from.x - uy * (r + 6), from.y + ux * (r + 6), loopR, -0.8, 2.0);
+      ctx.strokeStyle = '#6b7280';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Arrowhead on loop
+      const ang = 1.8;
+      const ax = from.x - uy * (r + 6) + loopR * Math.cos(ang);
+      const ay = from.y + ux * (r + 6) + loopR * Math.sin(ang);
+      const aLen = 10;
+      const aAng = 0.5;
+      const dirAng = ang + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - aLen * Math.cos(dirAng - aAng), ay - aLen * Math.sin(dirAng - aAng));
+      ctx.lineTo(ax - aLen * Math.cos(dirAng + aAng), ay - aLen * Math.sin(dirAng + aAng));
+      ctx.closePath();
+      ctx.fillStyle = '#6b7280';
+      ctx.fill();
+      return;
+    }
+
+    // Arrow line (stop at circle edge)
+    const sx = from.x + ux * r, sy = from.y + uy * r;
+    const ex = to.x - ux * r, ey = to.y - uy * r;
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = '#6b7280';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Arrowhead
+    const aLen = 12, aAng = 0.4;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - aLen * Math.cos(Math.atan2(uy, ux) - aAng),
+               ey - aLen * Math.sin(Math.atan2(uy, ux) - aAng));
+    ctx.lineTo(ex - aLen * Math.cos(Math.atan2(uy, ux) + aAng),
+               ey - aLen * Math.sin(Math.atan2(uy, ux) + aAng));
+    ctx.closePath();
+    ctx.fillStyle = '#6b7280';
+    ctx.fill();
+  },
+
+  drawTempArrow(fromId, toPos) {
+    const ctx = this.ctx;
+    const from = this.states[fromId];
+    if (!from) return;
+
+    const r = this.STATE_R;
+    let dx = toPos.x - from.x, dy = toPos.y - from.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 1) return;
+
+    const ux = dx / dist, uy = dy / dist;
+
+    ctx.beginPath();
+    ctx.moveTo(from.x + ux * r, from.y + uy * r);
+    ctx.lineTo(toPos.x, toPos.y);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  },
+
+  // ---- Context Menu ----
+  showContextMenu(x, y, items) {
+    const menu = document.getElementById('contextMenu');
+    menu.innerHTML = items.map((item, i) =>
+      item.separator
+        ? '<div class="menu-separator"></div>'
+        : `<div class="menu-item${item.danger ? ' danger' : ''}" data-idx="${i}">${item.icon || ''} ${item.label}</div>`
+    ).join('');
+    menu.style.display = 'block';
+    menu.style.left = Math.min(x, window.innerWidth - 180) + 'px';
+    menu.style.top = Math.min(y, window.innerHeight - 40 * items.length) + 'px';
+
+    menu.querySelectorAll('.menu-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.idx);
+        items[idx].action();
+        this.hideContextMenu();
+      });
+    });
+
+    this._contextMenuVisible = true;
+  },
+
+  hideContextMenu() {
+    document.getElementById('contextMenu').style.display = 'none';
+    this._contextMenuVisible = false;
+  },
+
+  onDocClick(e) {
+    const menu = document.getElementById('contextMenu');
+    if (menu.style.display === 'block' && !menu.contains(e.target)) {
+      this.hideContextMenu();
+    }
+  },
+
+  // ---- Event Handlers ----
+  onContextMenu(e) {
+    e.preventDefault();
+    this.hideContextMenu();
+    const pos = this.getCanvasPos(e);
+    const stateId = this.getStateAt(pos.x, pos.y);
+
+    if (stateId) {
+      // Right-click on state
+      this.showContextMenu(e.clientX, e.clientY, [
+        { label: '创建箭头', icon: '➡️', action: () => this.startArrowCreation(stateId) },
+        { label: '修改值',  icon: '✏️', action: () => this.editStateValue(stateId) },
+        { separator: true },
+        { label: '删除状态', icon: '🗑️', danger: true, action: () => this.deleteState(stateId) },
+      ]);
+    } else {
+      // Right-click on blank canvas
+      const n = this.getVarCount();
+      if (n === 0) {
+        this.showContextMenu(e.clientX, e.clientY, [
+          { label: '新建状态图…', icon: '➕', action: () => {
+            this._pendingCreatePos = pos;
+            this.showSetupDialog();
+          }},
+        ]);
+      } else {
+        const nextVal = this.getNextStateValue();
+        const label = nextVal ? `新建状态 (${nextVal})` : '状态已满';
+        this.showContextMenu(e.clientX, e.clientY, [
+          { label, icon: '➕', action: () => {
+            if (nextVal) this.createState(pos.x, pos.y, nextVal);
+          }},
+        ]);
+      }
+    }
+  },
+
+  onClick(e) {
+    if (this.mode === 'creating_arrow' && this.arrowSourceId) {
+      const pos = this.getCanvasPos(e);
+      const targetId = this.getStateAt(pos.x, pos.y);
+      if (targetId && targetId !== this.arrowSourceId) {
+        this.createArrow(this.arrowSourceId, targetId);
+        this.cancelArrowCreation();
+      }
+    }
+  },
+
+  onMouseDown(e) {
+    if (e.button !== 0) return;
+    if (this.mode === 'creating_arrow') {
+      // Let click handler deal with it
+      return;
+    }
+    const pos = this.getCanvasPos(e);
+    const stateId = this.getStateAt(pos.x, pos.y);
+    if (stateId) {
+      this.mode = 'dragging';
+      this.dragStateId = stateId;
+      this.dragOffsetX = pos.x - this.states[stateId].x;
+      this.dragOffsetY = pos.y - this.states[stateId].y;
+    }
+  },
+
+  onMouseMove(e) {
+    const pos = this.getCanvasPos(e);
+
+    if (this.mode === 'dragging' && this.dragStateId) {
+      this.states[this.dragStateId].x = Math.max(this.STATE_R, Math.min(this.canvas.width - this.STATE_R, pos.x - this.dragOffsetX));
+      this.states[this.dragStateId].y = Math.max(this.STATE_R, Math.min(this.canvas.height - this.STATE_R, pos.y - this.dragOffsetY));
+      this.draw();
+    }
+
+    if (this.mode === 'creating_arrow') {
+      this._tempArrowEnd = pos;
+      this.draw();
+    }
+  },
+
+  onMouseUp(e) {
+    if (this.mode === 'dragging') {
+      this.mode = 'idle';
+      this.dragStateId = null;
+    }
+  },
+
+  onKeyDown(e) {
+    if (e.key === 'Escape') {
+      if (this.mode === 'creating_arrow') {
+        this.cancelArrowCreation();
+      }
+      this.hideContextMenu();
+      this.closeSetupDialog();
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      // Could delete selected state - not implemented for now
+    }
+  },
+
+  // ---- Actions ----
+  startArrowCreation(sourceId) {
+    this.mode = 'creating_arrow';
+    this.arrowSourceId = sourceId;
+    this._tempArrowEnd = null;
+    this.hideContextMenu();
+    this.draw();
+  },
+
+  cancelArrowCreation() {
+    this.mode = 'idle';
+    this.arrowSourceId = null;
+    this._tempArrowEnd = null;
+    this.draw();
+  },
+
+  createState(x, y, value) {
+    const id = 's' + this.nextId++;
+    this.states[id] = { x, y, value };
+    this.draw();
+    this.hideContextMenu();
+  },
+
+  deleteState(id) {
+    // Remove transitions involving this state
+    for (const [fromId, toId] of Object.entries(this.transitions)) {
+      if (fromId === id || toId === id) {
+        delete this.transitions[fromId];
+      }
+    }
+    delete this.states[id];
+    if (this.arrowSourceId === id) this.cancelArrowCreation();
+    this.draw();
+  },
+
+  createArrow(fromId, toId) {
+    this.transitions[fromId] = toId;
+    this.draw();
+  },
+
+  editStateValue(id) {
+    const s = this.states[id];
+    if (!s) return;
+    const n = this.getVarCount();
+    const newVal = prompt('输入新的二进制值:', s.value);
+    if (newVal === null) return;
+    if (newVal.length !== n || !/^[01]+$/.test(newVal)) {
+      alert(`值必须为 ${n} 位二进制数（仅 0 和 1）`);
+      return;
+    }
+    for (const [oid, os] of Object.entries(this.states)) {
+      if (oid !== id && os.value === newVal) {
+        alert(`状态值 ${newVal} 已被其他状态使用`);
+        return;
+      }
+    }
+    s.value = newVal;
+    this.draw();
+  },
+
+  clearAll() {
+    if (Object.keys(this.states).length === 0) return;
+    if (!confirm('确定要清除所有状态和箭头吗？')) return;
+    this.states = {};
+    this.transitions = {};
+    this.nextId = 0;
+    this.variables = [];
+    this.mode = 'idle';
+    this.arrowSourceId = null;
+    this._pendingCreatePos = null;
+    this.hideResults();
+    this.draw();
+  },
+
+  // ---- Setup Dialog ----
+  showSetupDialog() {
+    document.getElementById('setupDialog').classList.add('show');
+    this.onVarCountChange();
+  },
+
+  closeSetupDialog() {
+    document.getElementById('setupDialog').classList.remove('show');
+  },
+
+  onVarCountChange() {
+    const count = parseInt(document.getElementById('varCount').value);
+    const names = [];
+    for (let i = count - 1; i >= 0; i--) names.push('Q' + i);
+    document.getElementById('varNames').value = names.join(',');
+  },
+
+  confirmSetup() {
+    const count = parseInt(document.getElementById('varCount').value);
+    const namesStr = document.getElementById('varNames').value.trim();
+    const names = namesStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    if (names.length !== count) {
+      alert(`请输入 ${count} 个变量名（当前 ${names.length} 个）`);
+      return;
+    }
+
+    this.variables = names;
+    this.closeSetupDialog();
+
+    // Create first state at pending position or center
+    const firstVal = '0'.repeat(count);
+    const pos = this._pendingCreatePos || {
+      x: this.canvas.width / 2,
+      y: this.canvas.height / 2
+    };
+    this._pendingCreatePos = null;
+    this.createState(pos.x, pos.y, firstVal);
+  },
+
+  // ---- Analysis ----
+  async analyze() {
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.textContent = '分析中…';
+
+    try {
+      const stateData = {};
+      for (const [id, s] of Object.entries(this.states)) {
+        stateData[id] = s.value;
+      }
+
+      const resp = await fetch('/api/analyze-state-diagram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          variables: this.variables,
+          states: stateData,
+          transitions: this.transitions,
+        }),
+      });
+      const data = await resp.json();
+      this.showResults(data);
+    } catch (err) {
+      this.showResults({ success: false, errors: ['网络请求失败: ' + err.message] });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '开始分析';
+    }
+  },
+
+  showResults(data) {
+    const panel = document.getElementById('resultsPanel');
+    const content = document.getElementById('resultsContent');
+    panel.classList.add('show');
+
+    if (!data.success) {
+      const errs = data.errors || ['分析失败'];
+      const warns = data.warnings || [];
+      content.innerHTML = `
+        <div class="fail-badge">分析失败</div>
+        <div class="error-list">
+          ${errs.map(e => `<div class="error-item">${this.escapeHtml(e)}</div>`).join('')}
+          ${warns.map(w => `<div class="warn-item">${this.escapeHtml(w)}</div>`).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    const eqs = data.driving_equations || {};
+    const warns = data.warnings || [];
+    let html = `
+      <div class="success-badge">分析成功</div>
+      <div class="info-row"><span class="label">起始状态</span><span class="value">${this.escapeHtml(data.start_state)}</span></div>
+      <div class="info-row"><span class="label">变量</span><span class="value">${this.escapeHtml(data.variables.join(', '))}</span></div>
+      <div class="info-row"><span class="label">状态数</span><span class="value">${Object.keys(this.states).length}</span></div>
+      ${warns.length ? `<div class="error-list">${warns.map(w => `<div class="warn-item">${this.escapeHtml(w)}</div>`).join('')}</div>` : ''}
+      <div class="eq-section">
+        <h4>驱动方程 (D 触发器)</h4>
+        ${Object.entries(eqs).map(([varName, expr]) =>
+          `<div class="eq-item"><span class="var-name">D<sub>${this.escapeHtml(varName)}</sub></span> = ${this.escapeHtml(expr)}</div>`
+        ).join('')}
+      </div>
+    `;
+
+    content.innerHTML = html;
+  },
+
+  hideResults() {
+    document.getElementById('resultsPanel').classList.remove('show');
+  },
+
+  escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  },
+};
+
+// Initialize editor
+document.addEventListener('DOMContentLoaded', () => editor.init());
+</script>
 </body>
 </html>

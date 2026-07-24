@@ -5,6 +5,7 @@ import re
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from simplifier import safe_simplify
+from state_analyzer import analyze as analyze_state_diagram
 
 app = Flask(__name__)
 CORS(app)  # 允许跨域请求，防止浏览器拦截
@@ -124,12 +125,16 @@ def _bracket_to_shorthand(expr: str) -> str:
             j = expr.index(']', i)
             tokens.append(('op', expr[i + 1:j]))
             i = j + 1
-        elif c.isalpha():
-            tokens.append(('var', c))
-            i += 1
-        elif c in '01':
-            tokens.append(('const', c))
-            i += 1
+        elif c.isalpha() or c == '_':
+            j = i
+            while j < len(expr) and (expr[j].isalnum() or expr[j] == '_'):
+                j += 1
+            token_str = expr[i:j]
+            if token_str in ('0', '1'):
+                tokens.append(('const', token_str))
+            else:
+                tokens.append(('var', token_str))
+            i = j
         else:
             i += 1
 
@@ -243,6 +248,34 @@ def api_simplify():
     if result.get('success') and result.get('simplified'):
         result['simplified_bracket'] = result['simplified']
         result['simplified'] = _bracket_to_shorthand(result['simplified'])
+
+    return jsonify(result)
+
+
+@app.route('/api/analyze-state-diagram', methods=['POST'])
+def api_analyze_state_diagram():
+    """状态转换图分析 API"""
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({'success': False, 'error': '请求数据为空'})
+
+    variables = data.get('variables', [])
+    states = data.get('states', {})
+    transitions = data.get('transitions', {})
+
+    if not variables:
+        return jsonify({'success': False, 'error': '缺少变量'})
+    if not states:
+        return jsonify({'success': False, 'error': '缺少状态'})
+
+    result = analyze_state_diagram(variables, states, transitions)
+
+    if result.get('success') and result.get('driving_equations'):
+        bracket_eqs = result['driving_equations']
+        shorthand_eqs = {}
+        for var_name, expr in bracket_eqs.items():
+            shorthand_eqs[var_name] = _bracket_to_shorthand(expr)
+        result['driving_equations'] = shorthand_eqs
 
     return jsonify(result)
 
